@@ -1,0 +1,74 @@
+import type { Word, WordInput } from '../types/word';
+
+const API_URL = 'http://localhost:8080/api/words';
+
+export const getWords = async (): Promise<Word[]> => {
+  const response = await fetch(API_URL);
+
+  if (!response.ok) {
+    throw new Error('단어 목록을 불러오지 못했습니다.');
+  }
+
+  return response.json();
+};
+
+export const addWord = async (word: WordInput): Promise<Word> => {
+  const response = await fetch(API_URL, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(word),
+  });
+
+  if (!response.ok) {
+    throw new Error('단어 등록에 실패했습니다.');
+  }
+
+  return response.json();
+};
+
+export const updateWord = async (
+  id: number,
+  word: WordInput
+): Promise<Word> => {
+  const response = await fetch(`${API_URL}/${id}`, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(word),
+  });
+
+  if (!response.ok) {
+    throw new Error('단어 수정에 실패했습니다.');
+  }
+
+  return response.json();
+};
+
+export const deleteWord = async (id: number): Promise<void> => {
+  const response = await fetch(`${API_URL}/${id}`, {
+    method: 'DELETE',
+  });
+
+  if (!response.ok) {
+    throw new Error('단어 삭제에 실패했습니다.');
+  }
+};
+
+export const addWords = async (words: WordInput[]): Promise<Word[]> => {
+  const response = await fetch(`${API_URL}/bulk`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(words),
+  });
+
+  if (!response.ok) {
+    throw new Error('여러 단어 등록에 실패했습니다.');
+  }
+
+  return response.json();
+};
