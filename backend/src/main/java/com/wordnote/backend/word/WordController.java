@@ -79,5 +79,21 @@ public class WordController {
         return wordService.searchByKorean(keyword);
     }
 
+    // 여러 개의 단어를 한 번의 요청으로 저장하는 API
+    @PostMapping("/bulk")
+    @ResponseStatus(HttpStatus.CREATED)
+    public List<Word> saveAll(@RequestBody List<WordRequest> requests) {
+
+        List<Word> words = requests.stream()
+                .map(request -> new Word(
+                        request.english(),
+                        request.korean(),
+                        request.example()
+                ))
+                .toList();
+
+        return wordService.saveAll(words);
+    }
+
 
 }

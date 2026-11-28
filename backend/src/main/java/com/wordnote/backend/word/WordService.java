@@ -54,5 +54,10 @@ public class WordService {
         return wordRepository.findByKoreanContaining(keyword);
     }
 
+    // 단어 일괄 등록
+    public List<Word> saveAll(List<Word> words) {
+        return wordRepository.saveAll(words);
+    }
+
 
 }
