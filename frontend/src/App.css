@@ -1,4 +1,3 @@
-
 * {
   box-sizing: border-box;
 }
@@ -464,7 +463,7 @@
   margin-bottom: 7px;
 }
 
-.quick-card > span:nth-of-type(2) {
+.quick-card>span:nth-of-type(2) {
   color: #929db0;
   font-size: 11px;
   margin-bottom: 16px;
@@ -504,7 +503,7 @@
     justify-content: center;
   }
 
-  .brand > div:last-child,
+  .brand>div:last-child,
   .menu-title,
   .nav-item:not(.active),
   .nav-item.active {
@@ -557,6 +556,7 @@
 }
 
 @media print {
+
   .sidebar,
   .topbar,
   .welcome,
@@ -631,7 +631,6 @@
   cursor: not-allowed;
 }
 
-
 /* 단어 등록 공통 화면 */
 .registration-panel {
   margin: 20px 0;
@@ -678,13 +677,13 @@
   margin: 0 0 12px;
 }
 
-.registration-content > p {
+.registration-content>p {
   color: #64748b;
   font-size: 13px;
   margin-bottom: 16px;
 }
 
-.registration-content > input {
+.registration-content>input {
   width: 100%;
   margin-bottom: 12px;
   padding: 12px;
@@ -811,5 +810,145 @@
 
   .bulk-input-table {
     overflow-x: auto;
+  }
+}
+
+/* 인쇄 기본 설정 */
+@page {
+  size: A4 portrait;
+  margin: 15mm;
+}
+
+/* 인쇄 시 화면의 설정 메뉴와 버튼 숨기기 */
+@media print {
+  body {
+    background: white;
+  }
+
+  .sidebar,
+  .topbar,
+  .print-settings,
+  .section-heading button,
+  .quick-section {
+    display: none !important;
+  }
+
+  .app,
+  .main,
+  .content,
+  .section {
+    display: block !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    background: white !important;
+  }
+
+  .print-area {
+    width: 100%;
+    overflow: visible;
+  }
+
+  .word-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .word-table th,
+  .word-table td {
+    border: 1px solid #333;
+    padding: 8px;
+    color: #000;
+    font-size: 11pt;
+  }
+
+  .word-table tr {
+    break-inside: avoid;
+  }
+
+  .table-footer {
+    color: #000;
+  }
+}
+
+/* 프린트 시험지 설정 */
+.print-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 24px;
+  margin-bottom: 24px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+}
+
+.print-settings h3 {
+  margin: 0 0 4px;
+  font-size: 18px;
+  font-weight: 700;
+  color: #1f2937;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.setting-row > label {
+  min-width: 110px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #374151;
+}
+
+.setting-row select {
+  width: 220px;
+  padding: 10px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #374151;
+  font-size: 14px;
+  outline: none;
+}
+
+.setting-row select:focus {
+  border-color: #6366f1;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+}
+
+.setting-row input[type="checkbox"] {
+  margin-right: 8px;
+  accent-color: #6366f1;
+}
+
+.setting-row > div {
+  display: flex;
+  gap: 8px;
+}
+
+.setting-row button {
+  padding: 9px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+@media (max-width: 600px) {
+  .print-settings {
+    padding: 18px;
+  }
+
+  .setting-row {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .setting-row select {
+    width: 100%;
   }
 }

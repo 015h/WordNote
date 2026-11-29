@@ -38,9 +38,6 @@ function Sidebar({
           >
             <span className="nav-icon">{menu.icon}</span>
             {menu.label}
-            {menu.id === 'print' && (
-              <span className="new-label">NEW</span>
-            )}
           </button>
         ))}
       </nav>
