@@ -35,6 +35,7 @@ function App() {
     handleBulkSave: saveBulkWords,
   } = useWords();
   const [activeMenu, setActiveMenu] = useState('home');
+  const [isAdminLoggedIn, setIsAdminLoggedIn] = useState(false);
   const [search, setSearch] = useState('');
   const [showAddForm, setShowAddForm] = useState(false);
 
@@ -144,7 +145,12 @@ function App() {
       />
 
       <main className="main">
-        <Header activeLabel={activeLabel} />
+        <Header
+          activeLabel={activeLabel}
+          isAdminLoggedIn={isAdminLoggedIn}
+          onLoginSuccess={() => setIsAdminLoggedIn(true)}
+          onLogout={() => setIsAdminLoggedIn(false)}
+        />
 
         <div className="content">
           {activeMenu === 'home' && (
@@ -152,6 +158,7 @@ function App() {
           )}
           {activeMenu === 'books' && (
             <WordPage
+              isAdminLoggedIn={isAdminLoggedIn}
               words={words}
               filteredWords={filteredWords}
               loading={loading}

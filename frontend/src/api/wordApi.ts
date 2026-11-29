@@ -1,4 +1,5 @@
 import type { Word, WordInput } from '../types/word';
+import { getAuthorizationHeader } from './auth';
 
 const API_URL = 'http://localhost:8080/api/words';
 
@@ -17,6 +18,7 @@ export const addWord = async (word: WordInput): Promise<Word> => {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
+      ...getAuthorizationHeader(),
     },
     body: JSON.stringify(word),
   });
@@ -36,6 +38,7 @@ export const updateWord = async (
     method: 'PUT',
     headers: {
       'Content-Type': 'application/json',
+      ...getAuthorizationHeader(),
     },
     body: JSON.stringify(word),
   });
@@ -50,6 +53,10 @@ export const updateWord = async (
 export const deleteWord = async (id: number): Promise<void> => {
   const response = await fetch(`${API_URL}/${id}`, {
     method: 'DELETE',
+    headers: {
+      'Content-Type': 'application/json',
+      ...getAuthorizationHeader(),
+    },
   });
 
   if (!response.ok) {
@@ -62,6 +69,7 @@ export const addWords = async (words: WordInput[]): Promise<Word[]> => {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
+      ...getAuthorizationHeader(),
     },
     body: JSON.stringify(words),
   });

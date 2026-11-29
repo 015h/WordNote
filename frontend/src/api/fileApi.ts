@@ -1,4 +1,5 @@
 import type { ExcelWord } from '../types/word';
+import { getAuthorizationHeader } from './auth';
 
 const FILE_API_URL = 'http://localhost:8080/api/files';
 
@@ -12,6 +13,9 @@ export const previewExcel = async (
     `${FILE_API_URL}/excel/preview`,
     {
       method: 'POST',
+      headers: {
+        ...getAuthorizationHeader(),
+      },
       body: formData,
     }
   );

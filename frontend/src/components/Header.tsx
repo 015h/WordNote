@@ -1,8 +1,18 @@
+import AdminLogin from './AdminLogin';
+
 interface HeaderProps {
   activeLabel: string | undefined;
+  isAdminLoggedIn: boolean;
+  onLoginSuccess: () => void;
+  onLogout: () => void;
 }
 
-function Header({ activeLabel }: HeaderProps) {
+function Header({
+  activeLabel,
+  isAdminLoggedIn,
+  onLoginSuccess,
+  onLogout,
+}: HeaderProps) {
   return (
     <header className="topbar">
       <div className="breadcrumb">
@@ -10,8 +20,13 @@ function Header({ activeLabel }: HeaderProps) {
       </div>
 
       <div className="topbar-right">
-        <span className="user-avatar">U</span>
-        <span>방문자</span>
+        <AdminLogin
+          isLoggedIn={isAdminLoggedIn}
+          onLoginSuccess={onLoginSuccess}
+          onLogout={onLogout}
+        />
+        {/* <span className="user-avatar">U</span>
+        <span>방문자</span> */}
       </div>
     </header>
   );

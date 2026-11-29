@@ -952,3 +952,210 @@
     width: 100%;
   }
 }
+
+/* 상단 관리자 로그인 */
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.topbar-right .admin-login {
+  margin: 0;
+  padding: 0;
+  border: none;
+  box-shadow: none;
+  background: transparent;
+}
+
+.topbar-right .admin-login input {
+  width: 135px;
+  height: 35px;
+  font-size: 12px;
+}
+
+.topbar-right .admin-login button {
+  height: 35px;
+  padding: 0 13px;
+  white-space: nowrap;
+}
+
+@media (max-width: 650px) {
+  .topbar {
+    padding: 0 10px;
+  }
+
+  .topbar-right {
+    gap: 6px;
+  }
+
+  .topbar-right .admin-login {
+    gap: 5px;
+  }
+
+  .topbar-right .admin-login input {
+    width: 90px;
+    min-width: 0;
+    padding: 0 7px;
+  }
+
+  .topbar-right .admin-login button {
+    padding: 0 8px;
+    font-size: 11px;
+  }
+}
+
+.admin-login {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  padding: 10px 12px;
+  background: #ffffff;
+  border: 1px solid #e9edf3;
+  border-radius: 11px;
+  box-shadow: 0 2px 8px rgba(32, 43, 64, 0.04);
+}
+
+.admin-login input {
+  width: 155px;
+  height: 37px;
+  padding: 0 11px;
+  border: 1px solid #e1e6ef;
+  border-radius: 7px;
+  outline: none;
+  background: #f8f9fc;
+  color: #202b40;
+  font-size: 12px;
+  transition: 0.2s;
+}
+
+.admin-login input:focus {
+  border-color: #315de8;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(49, 93, 232, 0.1);
+}
+
+.admin-login button {
+  height: 37px;
+  padding: 0 15px;
+  border: none;
+  border-radius: 7px;
+  background: #315de8;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.admin-login button:hover {
+  background: #2549c9;
+  transform: translateY(-1px);
+}
+
+.admin-login button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.admin-login > span {
+  color: #315de8;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.admin-login-error {
+  flex-basis: 100%;
+  margin: 2px 0 0;
+  color: #dc2626;
+  font-size: 12px;
+}
+
+@media (max-width: 650px) {
+  .admin-login-area {
+    justify-content: stretch;
+  }
+
+  .admin-login {
+    width: 100%;
+  }
+
+  .admin-login input {
+    flex: 1;
+    min-width: 110px;
+  }
+}
+
+
+/* 관리자 단어 관리 버튼 공통 */
+.heading-actions button {
+  min-height: 38px;
+  padding: 0 16px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background 0.2s, border-color 0.2s, transform 0.2s;
+}
+
+/* 단어 추가 및 수정 */
+.heading-actions .primary-button {
+  border: 1px solid #315de8;
+  background: #315de8;
+  color: #ffffff;
+}
+
+.heading-actions .primary-button:hover {
+  background: #2549c9;
+  border-color: #2549c9;
+  transform: translateY(-1px);
+}
+
+/* 관리 버튼 */
+.secondary-button {
+  border: 1px solid #dce3ee;
+  background: #ffffff;
+  color: #526078;
+  cursor: pointer;
+}
+
+.secondary-button:hover {
+  background: #f2f5fb;
+  border-color: #b9c7dc;
+}
+
+/* 삭제 버튼 */
+.delete-button {
+  border: 1px solid #fee2e2;
+  background: #fff1f2;
+  color: #dc2626;
+  cursor: pointer;
+}
+
+.delete-button:hover {
+  background: #dc2626;
+  border-color: #dc2626;
+  color: #ffffff;
+}
+
+/* 취소 버튼 */
+.heading-actions .cancel-button {
+  border: 1px solid #dce3ee;
+  background: #ffffff;
+  color: #64748b;
+  cursor: pointer;
+}
+
+.heading-actions .cancel-button:hover {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+}
+
+/* 비활성화 버튼 */
+.heading-actions button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}

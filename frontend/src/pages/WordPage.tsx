@@ -6,6 +6,7 @@ import SearchBar from '../components/SearchBar';
 
 interface WordPageProps {
   words: Word[];
+  isAdminLoggedIn: boolean;
   filteredWords: Word[];
   loading: boolean;
   error: string;
@@ -60,6 +61,7 @@ interface WordPageProps {
 
 function WordPage({
   words,
+  isAdminLoggedIn,
   filteredWords,
   loading,
   error,
@@ -115,9 +117,9 @@ function WordPage({
             setSearch={setSearch}
           />
 
-          {!isManageMode ? (
+          {isAdminLoggedIn && (!isManageMode ? (
             <button
-              className="cancel-button"
+              className="secondary-button"
               onClick={() => setIsManageMode(true)}
             >
               관리
@@ -147,11 +149,11 @@ function WordPage({
                 취소
               </button>
             </>
-          )}
+          ))}
 
-          {!isManageMode && (
+          {isAdminLoggedIn && !isManageMode && (
             <button
-              className="기존-버튼의-className"
+              className="primary-button"
               onClick={() => setShowAddForm(true)}
             >
               + 단어 추가
@@ -161,7 +163,7 @@ function WordPage({
         </div>
       </div>
 
-      {showAddForm && (
+      {isAdminLoggedIn && showAddForm && (
         <WordForm
           addMode={addMode}
           setAddMode={setAddMode}
@@ -186,7 +188,7 @@ function WordPage({
         />
       )}
 
-      {editingWordId !== null && (
+      {isAdminLoggedIn && editingWordId !== null && (
         <WordEditForm
           editWord={editWord}
           setEditWord={setEditWord}
