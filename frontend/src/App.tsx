@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import './App.css';
 import type { Book, Chapter, Word, WordInput } from './types/word';
 import { useWords } from './hooks/useWords';
-import { getBooks, createBook, getChapters, createChapter } from './api/bookApi';
+import { getBooks, createBook, updateBook, deleteBook, getChapters, createChapter, updateChapter, deleteChapter } from './api/bookApi';
 import Header from './components/Header';
 import Sidebar from './components/Sidebar';
 import HomePage from './pages/HomePage';
@@ -22,10 +22,35 @@ const menus = [
   { id: 'print', icon: '▧', label: '프린트 단어장' },
 ];
 
+type DialogState = {
+  title: string;
+  message: string;
+  initialValue?: string;
+  confirmLabel?: string;
+  danger?: boolean;
+  onConfirm: (value?: string) => Promise<void> | void;
+};
+
 function App() {
+  const [notice, setNotice] = useState('');
+  const [dialog, setDialog] = useState<DialogState | null>(null);\n  const [dialogValue, setDialogValue] = useState('');
+  const notify = (message: string) => {
+    setNotice(message);
+    window.setTimeout(() => setNotice(''), 3200);
+  };
+  const confirmAction = (title: string, message: string) => new Promise<boolean>(resolve => {
+    setDialog({ title, message, confirmLabel: '삭제', danger: true,
+      onConfirm: () => { setDialog(null); resolve(true); } });
+    // The modal's cancel button resolves false.
+    (window as Window & { __wordNoteCancel?: () => void }).__wordNoteCancel = () => {
+      setDialog(null);
+      resolve(false);
+    };
+  });
+
   const { words, loading, error, saving, deleting,
     handleAddWord: addWordToList, handleUpdateWord: updateWordInList,
-    handleDeleteWords: deleteWordsFromList, handleBulkSave: saveBulkWords } = useWords();
+    handleDeleteWords: deleteWordsFromList, handleBulkSave: saveBulkWords } = useWords(notify);
   const [activeMenu, setActiveMenu] = useState('home');
   const [isAdminLoggedIn, setIsAdminLoggedIn] = useState(false);
   const [search, setSearch] = useState('');
@@ -46,7 +71,7 @@ function App() {
     getBooks().then(data => {
       setBooks(data);
       if (data.length) setSelectedBookId(data[0].id);
-    }).catch(err => console.error(err));
+    }).catch(err => notify(err instanceof Error ? err.message : '단어장을 불러오지 못했습니다.'));
   }, []);
 
   useEffect(() => {
@@ -61,32 +86,93 @@ function App() {
       setChapters(data);
       setSelectedChapterId(current => current !== null && data.some(c => c.id === current)
         ? current : (data[0]?.id ?? null));
-    }).catch(err => console.error(err));
+    }).catch(err => notify(err instanceof Error ? err.message : '챕터를 불러오지 못했습니다.'));
     return () => { active = false; };
   }, [selectedBookId]);
 
-  const handleCreateBook = async () => {
-    const title = window.prompt('새 단어장 이름을 입력해 주세요.');
-    if (!title?.trim()) return;
+  const openTextDialog = (title: string, message: string, initialValue: string, onConfirm: (value: string) => Promise<void>) => {
+    setDialog({ title, message, initialValue, confirmLabel: '저장', onConfirm: async value => {
+      if (!value?.trim()) { notify('이름을 입력해 주세요.'); return; }
+      await onConfirm(value.trim());
+      setDialog(null);
+    } });
+  };
+
+  const handleCreateBook = () => openTextDialog('새 단어장', '단어장 이름을 입력해 주세요.', '', async title => {
     try {
-      const book = await createBook(title.trim());
+      const book = await createBook(title);
       setBooks(prev => [...prev, book]);
       setSelectedBookId(book.id);
       setSelectedChapterId(null);
       setShowAddForm(false);
-    } catch (err) { alert(err instanceof Error ? err.message : '단어장 생성에 실패했습니다.'); }
+      notify('단어장을 만들었습니다.');
+    } catch (err) { notify(err instanceof Error ? err.message : '단어장 생성에 실패했습니다.'); }
+  });
+
+  const handleRenameBook = () => {
+    const book = books.find(item => item.id === selectedBookId);
+    if (!book) return;
+    openTextDialog('단어장 이름 수정', '새 단어장 이름을 입력해 주세요.', book.title, async title => {
+      try {
+        const updated = await updateBook(book.id, title);
+        setBooks(prev => prev.map(item => item.id === updated.id ? updated : item));
+        notify('단어장 이름을 수정했습니다.');
+      } catch (err) { notify(err instanceof Error ? err.message : '단어장 수정에 실패했습니다.'); }
+    });
   };
 
-  const handleCreateChapter = async () => {
-    if (selectedBookId === null) { alert('먼저 단어장을 선택해 주세요.'); return; }
-    const title = window.prompt('새 챕터 이름을 입력해 주세요.');
-    if (!title?.trim()) return;
+  const handleDeleteBook = async () => {
+    const book = books.find(item => item.id === selectedBookId);
+    if (!book) return;
+    const confirmed = await confirmAction('단어장 삭제', `'${book.title}' 단어장을 삭제할까요? 챕터가 남아 있으면 삭제할 수 없습니다.`);
+    if (!confirmed) return;
     try {
-      const chapter = await createChapter(selectedBookId, title.trim());
-      setChapters(prev => [...prev, chapter]);
-      setSelectedChapterId(chapter.id);
-      setShowAddForm(false);
-    } catch (err) { alert(err instanceof Error ? err.message : '챕터 생성에 실패했습니다.'); }
+      await deleteBook(book.id);
+      const remaining = books.filter(item => item.id !== book.id);
+      setBooks(remaining);
+      setSelectedBookId(remaining[0]?.id ?? null);
+      setSelectedChapterId(null);
+      notify('단어장을 삭제했습니다.');
+    } catch (err) { notify(err instanceof Error ? err.message : '단어장 삭제에 실패했습니다.'); }
+  };
+
+  const handleCreateChapter = () => {
+    if (selectedBookId === null) { notify('먼저 단어장을 선택해 주세요.'); return; }
+    openTextDialog('새 챕터', '챕터 이름을 입력해 주세요.', '', async title => {
+      try {
+        const chapter = await createChapter(selectedBookId, title);
+        setChapters(prev => [...prev, chapter]);
+        setSelectedChapterId(chapter.id);
+        setShowAddForm(false);
+        notify('챕터를 추가했습니다.');
+      } catch (err) { notify(err instanceof Error ? err.message : '챕터 생성에 실패했습니다.'); }
+    });
+  };
+
+  const handleRenameChapter = () => {
+    const chapter = chapters.find(item => item.id === selectedChapterId);
+    if (!chapter) return;
+    openTextDialog('챕터 이름 수정', '새 챕터 이름을 입력해 주세요.', chapter.title, async title => {
+      try {
+        const updated = await updateChapter(chapter.id, title);
+        setChapters(prev => prev.map(item => item.id === updated.id ? updated : item));
+        notify('챕터 이름을 수정했습니다.');
+      } catch (err) { notify(err instanceof Error ? err.message : '챕터 수정에 실패했습니다.'); }
+    });
+  };
+
+  const handleDeleteChapter = async () => {
+    const chapter = chapters.find(item => item.id === selectedChapterId);
+    if (!chapter) return;
+    const confirmed = await confirmAction('챕터 삭제', `'${chapter.title}' 챕터를 삭제할까요? 단어가 들어 있는 챕터는 먼저 단어를 삭제해야 합니다.`);
+    if (!confirmed) return;
+    try {
+      await deleteChapter(chapter.id);
+      const remaining = chapters.filter(item => item.id !== chapter.id);
+      setChapters(remaining);
+      setSelectedChapterId(remaining[0]?.id ?? null);
+      notify('챕터를 삭제했습니다.');
+    } catch (err) { notify(err instanceof Error ? err.message : '챕터 삭제에 실패했습니다.'); }
   };
 
   const addWordForChapter = (word: WordInput) =>
@@ -102,7 +188,7 @@ function App() {
   const { handleAddWord, handleUpdateWord, handleBulkSave, addBulkRow, removeBulkRow } = useWordActions({
     chapterId: selectedChapterId, newWord, setNewWord, editingWordId, editWord, setEditingWordId,
     bulkWords, setBulkWords, setShowAddForm, addWordToList: addWordForChapter,
-    updateWordInList, saveBulkWords: saveWordsForChapter,
+    updateWordInList, saveBulkWords: saveWordsForChapter, notify,
   });
 
   const selectedWords = useMemo(
@@ -119,7 +205,7 @@ function App() {
   };
   const { isManageMode, setIsManageMode, selectedWordIds, toggleWordSelection, toggleSelectAll,
     cancelManageMode, handleDeleteSelectedWords, handleEditSelectedWord } = useWordManagement({
-      words: selectedWords, filteredWords, deleteWordsFromList, startEditingWord,
+      words: selectedWords, filteredWords, deleteWordsFromList, startEditingWord, notify, confirmAction,
     });
   const activeLabel = menus.find(menu => menu.id === activeMenu)?.label;
 
@@ -136,6 +222,8 @@ function App() {
             onSelectBook={id => { setSelectedBookId(id); setSelectedChapterId(null); setShowAddForm(false); }}
             onSelectChapter={id => { setSelectedChapterId(id); setShowAddForm(false); }}
             onCreateBook={handleCreateBook} onCreateChapter={handleCreateChapter}
+            onRenameBook={handleRenameBook} onDeleteBook={handleDeleteBook}
+            onRenameChapter={handleRenameChapter} onDeleteChapter={handleDeleteChapter}
             isAdminLoggedIn={isAdminLoggedIn} words={selectedWords} filteredWords={filteredWords}
             loading={loading} error={error} saving={saving} deleting={deleting} search={search} setSearch={setSearch}
             isManageMode={isManageMode} setIsManageMode={setIsManageMode} selectedWordIds={selectedWordIds}
@@ -179,6 +267,31 @@ function App() {
           </section>
         </div>
       </main>
+
+      {notice && <div className="toast-notice" role="status">{notice}</div>}
+      {dialog && <div className="dialog-backdrop" onMouseDown={event => {
+        if (event.target === event.currentTarget) {
+          (window as Window & { __wordNoteCancel?: () => void }).__wordNoteCancel?.();
+          setDialog(null);
+        }
+      }}>
+        <div className="dialog-card" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
+          <h3 id="dialog-title">{dialog.title}</h3>
+          <p>{dialog.message}</p>
+          {dialog.initialValue !== undefined && <input
+            autoFocus value={dialogValue} onChange={event => setDialogValue(event.target.value)}
+            onKeyDown={event => { if (event.key === 'Enter') void dialog.onConfirm(dialogValue); }}
+            placeholder="이름 입력" />}
+          <div className="dialog-actions">
+            <button className="cancel-button" onClick={() => {
+              (window as Window & { __wordNoteCancel?: () => void }).__wordNoteCancel?.();
+              setDialog(null);
+            }}>취소</button>
+            <button className={dialog.danger ? 'delete-button' : 'primary-button'}
+              onClick={() => void dialog.onConfirm(dialogValue)}>{dialog.confirmLabel ?? '확인'}</button>
+          </div>
+        </div>
+      </div>}
     </div>
   );
 }
