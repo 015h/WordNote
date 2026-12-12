@@ -46,7 +46,7 @@ export const useWords = (notify: (message: string) => void) => {
 
   const handleUpdateWord = async (id: number, word: WordInput) => {
     if (!word.english.trim() || !word.korean.trim()) {
-      alert('영어 단어와 한글 뜻을 입력해 주세요.');
+      notify('영어 단어와 한글 뜻을 입력해 주세요.');
       return false;
     }
     try {
