@@ -18,8 +18,17 @@ public class BookService {
     public List<Book> findAll() { return bookRepository.findAll(); }
 
     public Book create(String title) {
-        if (title == null || title.isBlank()) throw new IllegalArgumentException("단어장 이름을 입력해 주세요.");
+        validateTitle(title, "단어장");
         return bookRepository.save(new Book(title.trim()));
+    }
+
+    @Transactional
+    public Book rename(Long id, String title) {
+        validateTitle(title, "단어장");
+        Book book = bookRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("단어장을 찾을 수 없습니다."));
+        book.rename(title.trim());
+        return book;
     }
 
     @Transactional
@@ -30,5 +39,9 @@ public class BookService {
             throw new IllegalStateException("챕터가 있는 단어장은 먼저 챕터를 삭제해야 합니다.");
         }
         bookRepository.delete(book);
+    }
+
+    private void validateTitle(String title, String type) {
+        if (title == null || title.isBlank()) throw new IllegalArgumentException(type + " 이름을 입력해 주세요.");
     }
 }
