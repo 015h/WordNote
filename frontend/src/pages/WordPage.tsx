@@ -9,6 +9,8 @@ interface WordPageProps {
   selectedBookId: number | null; selectedChapterId: number | null;
   onSelectBook: (id: number) => void; onSelectChapter: (id: number) => void;
   onCreateBook: () => void; onCreateChapter: () => void;
+  onRenameBook: () => void; onDeleteBook: () => void;
+  onRenameChapter: () => void; onDeleteChapter: () => void;
   words: Word[]; isAdminLoggedIn: boolean; filteredWords: Word[];
   loading: boolean; error: string; saving: boolean; deleting: boolean;
   search: string; setSearch: (value: string) => void;
@@ -29,14 +31,16 @@ interface WordPageProps {
 
 function WordPage(props: WordPageProps) {
   const { books, chapters, selectedBookId, selectedChapterId, onSelectBook, onSelectChapter,
-    onCreateBook, onCreateChapter, words, isAdminLoggedIn, filteredWords, loading, error,
-    saving, deleting, search, setSearch, isManageMode, setIsManageMode, selectedWordIds,
-    toggleSelectAll, toggleWordSelection, handleEditSelectedWord, handleDeleteSelectedWords,
-    cancelManageMode, showAddForm, setShowAddForm, addMode, setAddMode, newWord, setNewWord,
-    handleAddWord, bulkWords, setBulkWords, addBulkRow, removeBulkRow, handleBulkSave,
-    selectedFile, setSelectedFile, excelPreview, setExcelPreview, excelLoading, excelSaving,
-    handleExcelPreview, handleExcelSave, editingWordId, editWord, setEditWord,
-    handleUpdateWord, setEditingWordId } = props;
+    onCreateBook, onCreateChapter, onRenameBook, onDeleteBook, onRenameChapter, onDeleteChapter,
+    words, isAdminLoggedIn, filteredWords, loading, error, saving, deleting, search, setSearch,
+    isManageMode, setIsManageMode, selectedWordIds, toggleSelectAll, toggleWordSelection,
+    handleEditSelectedWord, handleDeleteSelectedWords, cancelManageMode, showAddForm, setShowAddForm,
+    addMode, setAddMode, newWord, setNewWord, handleAddWord, bulkWords, setBulkWords, addBulkRow,
+    removeBulkRow, handleBulkSave, selectedFile, setSelectedFile, excelPreview, setExcelPreview,
+    excelLoading, excelSaving, handleExcelPreview, handleExcelSave, editingWordId, editWord,
+    setEditWord, handleUpdateWord, setEditingWordId } = props;
+  const selectedBook = books.find(book => book.id === selectedBookId);
+  const selectedChapter = chapters.find(chapter => chapter.id === selectedChapterId);
 
   return (
     <section className="section">
@@ -62,11 +66,28 @@ function WordPage(props: WordPageProps) {
         </select>
       </div>
 
+      {isAdminLoggedIn && <div className="collection-management">
+        <div className="collection-management-info">
+          <span>현재 단어장</span><strong>{selectedBook?.title ?? '선택되지 않음'}</strong>
+        </div>
+        <div className="collection-management-actions">
+          <button className="secondary-button" onClick={onRenameBook} disabled={!selectedBook}>이름 수정</button>
+          <button className="delete-button" onClick={onDeleteBook} disabled={!selectedBook}>단어장 삭제</button>
+        </div>
+        <div className="collection-management-info chapter-management-info">
+          <span>현재 챕터</span><strong>{selectedChapter?.title ?? '선택되지 않음'}</strong>
+        </div>
+        <div className="collection-management-actions">
+          <button className="secondary-button" onClick={onRenameChapter} disabled={!selectedChapter}>이름 수정</button>
+          <button className="delete-button" onClick={onDeleteChapter} disabled={!selectedChapter}>챕터 삭제</button>
+        </div>
+      </div>}
+
       {books.length === 0 ? <div className="empty">아직 단어장이 없습니다. 먼저 단어장을 만들어 주세요.</div>
         : chapters.length === 0 ? <div className="empty">이 단어장에 챕터가 없습니다. 챕터를 추가해 주세요.</div>
         : selectedChapterId === null ? <div className="empty">단어를 확인할 챕터를 선택해 주세요.</div> : <>
           <div className="section-heading word-list-heading">
-            <div><h3>{chapters.find(c => c.id === selectedChapterId)?.title ?? '선택한 챕터'}</h3>
+            <div><h3>{selectedChapter?.title ?? '선택한 챕터'}</h3>
               <p>선택한 챕터에 등록된 단어만 표시합니다.</p></div>
             <div className="heading-actions">
               <SearchBar search={search} setSearch={setSearch} />
