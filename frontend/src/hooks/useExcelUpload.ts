@@ -5,16 +5,17 @@ import { previewExcel } from '../api/fileApi';
 interface UseExcelUploadProps {
   saveBulkWords: (words: ExcelWord[]) => Promise<number | false>;
   closeAddForm: () => void;
+  notify: (message: string) => void;
 }
 
-export const useExcelUpload = ({ saveBulkWords, closeAddForm }: UseExcelUploadProps) => {
+export const useExcelUpload = ({ saveBulkWords, closeAddForm, notify }: UseExcelUploadProps) => {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [excelPreview, setExcelPreview] = useState<ExcelWord[]>([]);
   const [excelLoading, setExcelLoading] = useState(false);
   const [excelSaving, setExcelSaving] = useState(false);
 
   const handleExcelPreview = async () => {
-    if (!selectedFile) { alert('엑셀 파일을 선택해 주세요.'); return; }
+    if (!selectedFile) { notify('엑셀 파일을 선택해 주세요.'); return; }
     try {
       setExcelLoading(true);
       setExcelPreview([]);
@@ -23,12 +24,12 @@ export const useExcelUpload = ({ saveBulkWords, closeAddForm }: UseExcelUploadPr
       setExcelPreview(data);
     } catch (err) {
       console.error(err);
-      alert(err instanceof Error ? err.message : '엑셀 미리보기 중 오류가 발생했습니다.');
+      notify(err instanceof Error ? err.message : '엑셀 미리보기 중 오류가 발생했습니다.');
     } finally { setExcelLoading(false); }
   };
 
   const handleExcelSave = async () => {
-    if (!excelPreview.length) { alert('저장할 단어가 없습니다.'); return; }
+    if (!excelPreview.length) { notify('저장할 단어가 없습니다.'); return; }
     setExcelSaving(true);
     try {
       const result = await saveBulkWords(excelPreview);
@@ -36,7 +37,7 @@ export const useExcelUpload = ({ saveBulkWords, closeAddForm }: UseExcelUploadPr
         setExcelPreview([]);
         setSelectedFile(null);
         closeAddForm();
-        alert(`${result}개의 단어가 저장되었습니다.`);
+        notify(`${result}개의 단어가 저장되었습니다.`);
       }
     } finally { setExcelSaving(false); }
   };
