@@ -27,9 +27,18 @@ public class ChapterService {
     public Chapter create(Long bookId, String title) {
         var book = bookRepository.findById(bookId)
                 .orElseThrow(() -> new IllegalArgumentException("단어장을 찾을 수 없습니다."));
-        if (title == null || title.isBlank()) throw new IllegalArgumentException("챕터 이름을 입력해 주세요.");
+        validateTitle(title);
         int nextOrder = chapterRepository.findByBookIdOrderByOrderAscIdAsc(bookId).size() + 1;
         return chapterRepository.save(new Chapter(book, title.trim(), nextOrder));
+    }
+
+    @Transactional
+    public Chapter rename(Long id, String title) {
+        validateTitle(title);
+        Chapter chapter = chapterRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("챕터를 찾을 수 없습니다."));
+        chapter.rename(title.trim());
+        return chapter;
     }
 
     @Transactional
@@ -40,5 +49,9 @@ public class ChapterService {
             throw new IllegalStateException("단어가 있는 챕터는 삭제할 수 없습니다. 단어를 먼저 이동하거나 삭제해 주세요.");
         }
         chapterRepository.delete(chapter);
+    }
+
+    private void validateTitle(String title) {
+        if (title == null || title.isBlank()) throw new IllegalArgumentException("챕터 이름을 입력해 주세요.");
     }
 }
