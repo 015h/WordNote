@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import type { Word, WordInput } from '../types/word';
 import { getWords, addWord, updateWord, deleteWord, addWords } from '../api/wordApi';
 
-export const useWords = () => {
+export const useWords = (notify: (message: string) => void) => {
   const [words, setWords] = useState<Word[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -26,7 +26,7 @@ export const useWords = () => {
 
   const handleAddWord = async (word: WordInput, chapterId: number) => {
     if (!word.english.trim() || !word.korean.trim()) {
-      alert('영어 단어와 한글 뜻을 입력해 주세요.');
+      notify('영어 단어와 한글 뜻을 입력해 주세요.');
       return false;
     }
     try {
@@ -39,7 +39,7 @@ export const useWords = () => {
       return true;
     } catch (err) {
       console.error(err);
-      alert('단어 저장 중 오류가 발생했습니다.');
+      notify('단어 저장 중 오류가 발생했습니다.');
       return false;
     } finally { setSaving(false); }
   };
@@ -59,13 +59,13 @@ export const useWords = () => {
       return true;
     } catch (err) {
       console.error(err);
-      alert('단어 수정 중 오류가 발생했습니다.');
+      notify('단어 수정 중 오류가 발생했습니다.');
       return false;
     } finally { setSaving(false); }
   };
 
   const handleDeleteWords = async (ids: number[]) => {
-    if (!ids.length) { alert('삭제할 단어를 선택해 주세요.'); return false; }
+    if (!ids.length) { notify('삭제할 단어를 선택해 주세요.'); return false; }
     try {
       setDeleting(true);
       await Promise.all(ids.map(id => deleteWord(id)));
@@ -73,7 +73,7 @@ export const useWords = () => {
       return true;
     } catch (err) {
       console.error(err);
-      alert('단어 삭제 중 오류가 발생했습니다.');
+      notify('단어 삭제 중 오류가 발생했습니다.');
       return false;
     } finally { setDeleting(false); }
   };
@@ -81,7 +81,7 @@ export const useWords = () => {
   const handleBulkSave = async (input: WordInput[], chapterId: number) => {
     const valid = input.filter(word => word.english.trim() && word.korean.trim());
     if (!valid.length || valid.length !== input.length) {
-      alert('영어 단어와 한글 뜻을 모두 입력해 주세요.');
+      notify('영어 단어와 한글 뜻을 모두 입력해 주세요.');
       return false;
     }
     try {
@@ -94,7 +94,7 @@ export const useWords = () => {
       return saved.length;
     } catch (err) {
       console.error(err);
-      alert('단어 일괄 저장 중 오류가 발생했습니다.');
+      notify('단어 일괄 저장 중 오류가 발생했습니다.');
       return false;
     } finally { setSaving(false); }
   };
