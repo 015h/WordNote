@@ -1159,3 +1159,55 @@
   cursor: not-allowed;
   transform: none;
 }
+
+
+.book-selector-panel {
+  display: grid;
+  grid-template-columns: auto minmax(160px, 1fr) auto minmax(160px, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  margin: 18px 0 24px;
+  background: #f7f8fb;
+  border: 1px solid #e9edf3;
+  border-radius: 10px;
+}
+.book-selector-panel label {
+  color: #657187;
+  font-size: 13px;
+  font-weight: 700;
+}
+.book-selector-panel select,
+.setting-row select {
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid #dfe3e8;
+  border-radius: 8px;
+  background: white;
+  color: #202b40;
+}
+.word-list-heading { margin-top: 26px; }
+.test-start, .test-card {
+  max-width: 620px;
+  margin: 24px auto;
+  padding: 28px;
+  border: 1px solid #edf0f5;
+  border-radius: 14px;
+  text-align: center;
+}
+.test-card h2 {
+  margin: 35px 0;
+  color: #315de8;
+  font-size: 30px;
+}
+.test-answer {
+  margin: 20px 0;
+  font-size: 23px;
+  font-weight: 700;
+}
+.test-card .form-actions, .test-start .form-actions {
+  justify-content: center;
+}
+@media (max-width: 650px) {
+  .book-selector-panel { grid-template-columns: 1fr; }
+}
