@@ -35,7 +35,7 @@ public class BookService {
     public void delete(Long id) {
         Book book = bookRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("단어장을 찾을 수 없습니다."));
-        if (!chapterRepository.findByBookIdOrderByOrderAscIdAsc(id).isEmpty()) {
+        if (!chapterRepository.findByBook_IdOrderByOrderAscIdAsc(id).isEmpty()) {
             throw new IllegalStateException("챕터가 있는 단어장은 먼저 챕터를 삭제해야 합니다.");
         }
         bookRepository.delete(book);
