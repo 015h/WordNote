@@ -33,7 +33,8 @@ type DialogState = {
 
 function App() {
   const [notice, setNotice] = useState('');
-  const [dialog, setDialog] = useState<DialogState | null>(null);\n  const [dialogValue, setDialogValue] = useState('');
+  const [dialog, setDialog] = useState<DialogState | null>(null);
+  const [dialogValue, setDialogValue] = useState('');
   const notify = (message: string) => {
     setNotice(message);
     window.setTimeout(() => setNotice(''), 3200);
@@ -91,6 +92,7 @@ function App() {
   }, [selectedBookId]);
 
   const openTextDialog = (title: string, message: string, initialValue: string, onConfirm: (value: string) => Promise<void>) => {
+    setDialogValue(initialValue);
     setDialog({ title, message, initialValue, confirmLabel: '저장', onConfirm: async value => {
       if (!value?.trim()) { notify('이름을 입력해 주세요.'); return; }
       await onConfirm(value.trim());
