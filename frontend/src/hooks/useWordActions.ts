@@ -13,19 +13,21 @@ interface UseWordActionsProps {
   addWordToList: (word: WordInput, chapterId: number) => Promise<boolean | undefined>;
   updateWordInList: (id: number, word: WordInput) => Promise<boolean>;
   saveBulkWords: (words: WordInput[], chapterId: number) => Promise<number | false>;
+  notify: (message: string) => void;
 }
 
 export const useWordActions = ({
   chapterId, newWord, setNewWord, editingWordId, editWord, setEditingWordId,
-  bulkWords, setBulkWords, setShowAddForm, addWordToList, updateWordInList, saveBulkWords,
+  bulkWords, setBulkWords, setShowAddForm, addWordToList, updateWordInList,
+  saveBulkWords, notify,
 }: UseWordActionsProps) => {
   const handleAddWord = async () => {
-    if (chapterId === null) { alert('먼저 단어장과 챕터를 선택해 주세요.'); return; }
+    if (chapterId === null) { notify('먼저 단어장과 챕터를 선택해 주세요.'); return; }
     const success = await addWordToList(newWord, chapterId);
     if (success) {
       setNewWord({ english: '', korean: '', example: '' });
       setShowAddForm(false);
-      alert('단어가 저장되었습니다.');
+      notify('단어가 저장되었습니다.');
     }
   };
 
@@ -33,17 +35,17 @@ export const useWordActions = ({
     if (editingWordId === null) return;
     if (await updateWordInList(editingWordId, editWord)) {
       setEditingWordId(null);
-      alert('단어가 수정되었습니다.');
+      notify('단어가 수정되었습니다.');
     }
   };
 
   const handleBulkSave = async () => {
-    if (chapterId === null) { alert('먼저 단어장과 챕터를 선택해 주세요.'); return; }
+    if (chapterId === null) { notify('먼저 단어장과 챕터를 선택해 주세요.'); return; }
     const result = await saveBulkWords(bulkWords, chapterId);
     if (result !== false) {
       setBulkWords([{ english: '', korean: '', example: '' }, { english: '', korean: '', example: '' }]);
       setShowAddForm(false);
-      alert(`${result}개의 단어가 저장되었습니다.`);
+      notify(`${result}개의 단어가 저장되었습니다.`);
     }
   };
 
