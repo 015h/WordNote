@@ -17,6 +17,11 @@ public class BookController {
     @ResponseStatus(HttpStatus.CREATED)
     public Book create(@RequestBody BookRequest request) { return bookService.create(request.title()); }
 
+    @PutMapping("/{id}")
+    public Book rename(@PathVariable Long id, @RequestBody BookRequest request) {
+        return bookService.rename(id, request.title());
+    }
+
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable Long id) { bookService.delete(id); }
