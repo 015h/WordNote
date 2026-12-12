@@ -18,6 +18,11 @@ public class ChapterController {
         return chapterService.create(bookId, request.title());
     }
 
+    @PutMapping("/api/chapters/{id}")
+    public Chapter rename(@PathVariable Long id, @RequestBody ChapterRequest request) {
+        return chapterService.rename(id, request.title());
+    }
+
     @DeleteMapping("/api/chapters/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable Long id) { chapterService.delete(id); }
