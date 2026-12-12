@@ -35,18 +35,19 @@ function App() {
   const [notice, setNotice] = useState('');
   const [dialog, setDialog] = useState<DialogState | null>(null);
   const [dialogValue, setDialogValue] = useState('');
+  const [pendingConfirm, setPendingConfirm] = useState<((confirmed: boolean) => void) | null>(null);
   const notify = (message: string) => {
     setNotice(message);
     window.setTimeout(() => setNotice(''), 3200);
   };
   const confirmAction = (title: string, message: string) => new Promise<boolean>(resolve => {
+    setPendingConfirm(() => resolve);
     setDialog({ title, message, confirmLabel: '삭제', danger: true,
-      onConfirm: () => { setDialog(null); resolve(true); } });
-    // The modal's cancel button resolves false.
-    (window as Window & { __wordNoteCancel?: () => void }).__wordNoteCancel = () => {
-      setDialog(null);
-      resolve(false);
-    };
+      onConfirm: () => {
+        setDialog(null);
+        setPendingConfirm(null);
+        resolve(true);
+      } });
   });
 
   const { words, loading, error, saving, deleting,
@@ -93,6 +94,7 @@ function App() {
 
   const openTextDialog = (title: string, message: string, initialValue: string, onConfirm: (value: string) => Promise<void>) => {
     setDialogValue(initialValue);
+    setPendingConfirm(null);
     setDialog({ title, message, initialValue, confirmLabel: '저장', onConfirm: async value => {
       if (!value?.trim()) { notify('이름을 입력해 주세요.'); return; }
       await onConfirm(value.trim());
@@ -184,7 +186,7 @@ function App() {
 
   const { selectedFile, setSelectedFile, excelPreview, setExcelPreview,
     excelLoading, excelSaving, handleExcelPreview, handleExcelSave } = useExcelUpload({
-      saveBulkWords: saveWordsForChapter, closeAddForm: () => setShowAddForm(false),
+      saveBulkWords: saveWordsForChapter, closeAddForm: () => setShowAddForm(false), notify,
     });
 
   const { handleAddWord, handleUpdateWord, handleBulkSave, addBulkRow, removeBulkRow } = useWordActions({
@@ -273,7 +275,8 @@ function App() {
       {notice && <div className="toast-notice" role="status">{notice}</div>}
       {dialog && <div className="dialog-backdrop" onMouseDown={event => {
         if (event.target === event.currentTarget) {
-          (window as Window & { __wordNoteCancel?: () => void }).__wordNoteCancel?.();
+          pendingConfirm?.(false);
+          setPendingConfirm(null);
           setDialog(null);
         }
       }}>
@@ -286,7 +289,8 @@ function App() {
             placeholder="이름 입력" />}
           <div className="dialog-actions">
             <button className="cancel-button" onClick={() => {
-              (window as Window & { __wordNoteCancel?: () => void }).__wordNoteCancel?.();
+              pendingConfirm?.(false);
+              setPendingConfirm(null);
               setDialog(null);
             }}>취소</button>
             <button className={dialog.danger ? 'delete-button' : 'primary-button'}
