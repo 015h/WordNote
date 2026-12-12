@@ -21,14 +21,14 @@ public class ChapterService {
 
     public List<Chapter> findByBook(Long bookId) {
         if (!bookRepository.existsById(bookId)) throw new IllegalArgumentException("단어장을 찾을 수 없습니다.");
-        return chapterRepository.findByBookIdOrderByOrderAscIdAsc(bookId);
+        return chapterRepository.findByBook_IdOrderByOrderAscIdAsc(bookId);
     }
 
     public Chapter create(Long bookId, String title) {
         var book = bookRepository.findById(bookId)
                 .orElseThrow(() -> new IllegalArgumentException("단어장을 찾을 수 없습니다."));
         validateTitle(title);
-        int nextOrder = chapterRepository.findByBookIdOrderByOrderAscIdAsc(bookId).size() + 1;
+        int nextOrder = chapterRepository.findByBook_IdOrderByOrderAscIdAsc(bookId).size() + 1;
         return chapterRepository.save(new Chapter(book, title.trim(), nextOrder));
     }
 
