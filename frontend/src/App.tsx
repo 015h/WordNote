@@ -154,8 +154,12 @@ function App() {
           {activeMenu === 'memorize' && <MemorizePage words={selectedWords} books={books} chapters={chapters}
             selectedBookId={selectedBookId} selectedChapterId={selectedChapterId}
             onSelectBook={setSelectedBookId} onSelectChapter={setSelectedChapterId} />}
-          {activeMenu === 'test' && <TestPage words={selectedWords} />}
-          {activeMenu === 'print' && <PrintPage words={selectedWords} />}
+          {activeMenu === 'test' && <TestPage words={selectedWords} books={books} chapters={chapters}
+            selectedBookId={selectedBookId} selectedChapterId={selectedChapterId}
+            onSelectBook={setSelectedBookId} onSelectChapter={setSelectedChapterId} />}
+          {activeMenu === 'print' && <PrintPage words={selectedWords} books={books} chapters={chapters}
+            selectedBookId={selectedBookId} selectedChapterId={selectedChapterId}
+            onSelectBook={setSelectedBookId} onSelectChapter={setSelectedChapterId} />}
           <section className="quick-section">
             <h3>빠른 학습 메뉴</h3>
             <div className="quick-grid">
