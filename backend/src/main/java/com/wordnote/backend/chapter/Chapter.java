@@ -37,4 +37,5 @@ public class Chapter {
     public String getTitle() { return title; }
     public Integer getOrder() { return order; }
     public LocalDateTime getCreatedAt() { return createdAt; }
+    public void rename(String title) { this.title = title; }
 }
