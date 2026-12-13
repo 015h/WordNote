@@ -55,7 +55,19 @@ function App() {
   const { words, loading, error, saving, deleting,
     handleAddWord: addWordToList, handleUpdateWord: updateWordInList,
     handleDeleteWords: deleteWordsFromList, handleBulkSave: saveBulkWords } = useWords(notify);
-  const [activeMenu, setActiveMenu] = useState('home');
+  const [activeMenu, setActiveMenu] = useState(() => {
+    const savedMenu = sessionStorage.getItem('activeMenu');
+
+    // 실제 메뉴에 존재하는 값인지 확인
+    const isValidMenu = menus.some(menu => menu.id === savedMenu);
+
+    return isValidMenu ? savedMenu! : 'home';
+  });
+
+  useEffect(() => {
+    sessionStorage.setItem('activeMenu', activeMenu);
+  }, [activeMenu]);
+
   const [isAdminLoggedIn, setIsAdminLoggedIn] = useState(false);
   const handleAdminLoginSuccess = useCallback(() => {
     setIsAdminLoggedIn(true);
@@ -70,6 +82,8 @@ function App() {
   const [chapters, setChapters] = useState<Chapter[]>([]);
   const [selectedBookId, setSelectedBookId] = useState<number | null>(null);
   const [selectedChapterId, setSelectedChapterId] = useState<number | null>(null);
+  const [selectedChapterIds, setSelectedChapterIds] = useState<number[]>([]);
+  const [expandedBookIds, setExpandedBookIds] = useState<number[]>([]);
   const [newWord, setNewWord] = useState<WordInput>({ english: '', korean: '', example: '' });
   const [editingWordId, setEditingWordId] = useState<number | null>(null);
   const [editWord, setEditWord] = useState<WordInput>({ english: '', korean: '', example: '' });
@@ -79,27 +93,51 @@ function App() {
   const [addMode, setAddMode] = useState<'single' | 'bulk' | 'excel'>('single');
 
   useEffect(() => {
-    getBooks().then(data => {
-      setBooks(data);
-      if (data.length) setSelectedBookId(data[0].id);
-    }).catch(err => notify(err instanceof Error ? err.message : '단어장을 불러오지 못했습니다.'));
-  }, []);
-
-  useEffect(() => {
-    if (selectedBookId === null) {
-      setChapters([]);
-      setSelectedChapterId(null);
-      return;
-    }
     let active = true;
-    getChapters(selectedBookId).then(data => {
-      if (!active) return;
-      setChapters(data);
-      setSelectedChapterId(current => current !== null && data.some(c => c.id === current)
-        ? current : (data[0]?.id ?? null));
-    }).catch(err => notify(err instanceof Error ? err.message : '챕터를 불러오지 못했습니다.'));
-    return () => { active = false; };
-  }, [selectedBookId]);
+
+    const loadBooksAndChapters = async () => {
+      try {
+        const data = await getBooks();
+
+        if (!active) return;
+
+        setBooks(data);
+
+        if (data.length > 0) {
+          setSelectedBookId(data[0].id);
+          setExpandedBookIds([data[0].id]);
+        } else {
+          setSelectedBookId(null);
+        }
+
+        const chapterLists = await Promise.all(
+          data.map(book => getChapters(book.id))
+        );
+
+        if (!active) return;
+
+        const allChapters = chapterLists.flat();
+        setChapters(allChapters);
+
+        if (allChapters.length > 0) {
+          setSelectedChapterId(allChapters[0].id);
+          setSelectedChapterIds([allChapters[0].id]);
+        } else {
+          setSelectedChapterId(null);
+          setSelectedChapterIds([]);
+        }
+      } catch (err) {
+        if (!active) return;
+        notify(err instanceof Error ? err.message : '단어장을 불러오지 못했습니다.');
+      }
+    };
+
+    void loadBooksAndChapters();
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const openTextDialog = (title: string, message: string, initialValue: string, onConfirm: (value: string) => Promise<void>) => {
     setDialogValue(initialValue);
@@ -119,6 +157,9 @@ function App() {
       setBooks(prev => [...prev, book]);
       setSelectedBookId(book.id);
       setSelectedChapterId(null);
+      setExpandedBookIds(prev =>
+        prev.includes(book.id) ? prev : [...prev, book.id]
+      );
       setShowAddForm(false);
       notify('단어장을 만들었습니다.');
     } catch (err) { notify(err instanceof Error ? err.message : '단어장 생성에 실패했습니다.'); }
@@ -139,16 +180,50 @@ function App() {
   const handleDeleteBook = async () => {
     const book = books.find(item => item.id === selectedBookId);
     if (!book) return;
-    const confirmed = await confirmAction('단어장 삭제', `'${book.title}' 단어장을 삭제할까요? 챕터가 남아 있으면 삭제할 수 없습니다.`);
+
+    const confirmed = await confirmAction(
+      '단어장 삭제',
+      `'${book.title}' 단어장을 삭제할까요? 챕터가 남아 있으면 삭제할 수 없습니다.`
+    );
+
     if (!confirmed) return;
+
     try {
       await deleteBook(book.id);
+
       const remaining = books.filter(item => item.id !== book.id);
+      const remainingChapters = chapters.filter(
+        chapter => chapter.bookId !== book.id
+      );
+
+      const deletedChapterIds = chapters
+        .filter(chapter => chapter.bookId === book.id)
+        .map(chapter => chapter.id);
+
       setBooks(remaining);
-      setSelectedBookId(remaining[0]?.id ?? null);
-      setSelectedChapterId(null);
+      setChapters(remainingChapters);
+
+      setSelectedChapterIds(prev =>
+        prev.filter(id => !deletedChapterIds.includes(id))
+      );
+
+      setExpandedBookIds(prev =>
+        prev.filter(id => id !== book.id)
+      );
+
+      const nextBookId = remaining[0]?.id ?? null;
+      setSelectedBookId(nextBookId);
+
+      const nextChapter = remainingChapters.find(
+        chapter => chapter.bookId === nextBookId
+      );
+
+      setSelectedChapterId(nextChapter?.id ?? null);
+
       notify('단어장을 삭제했습니다.');
-    } catch (err) { notify(err instanceof Error ? err.message : '단어장 삭제에 실패했습니다.'); }
+    } catch (err) {
+      notify(err instanceof Error ? err.message : '단어장 삭제에 실패했습니다.');
+    }
   };
 
   const handleCreateChapter = () => {
@@ -158,6 +233,15 @@ function App() {
         const chapter = await createChapter(selectedBookId, title);
         setChapters(prev => [...prev, chapter]);
         setSelectedChapterId(chapter.id);
+        setSelectedChapterIds(prev =>
+          prev.includes(chapter.id) ? prev : [...prev, chapter.id]
+        );
+
+        if (selectedBookId !== null) {
+          setExpandedBookIds(prev =>
+            prev.includes(selectedBookId) ? prev : [...prev, selectedBookId]
+          );
+        }
         setShowAddForm(false);
         notify('챕터를 추가했습니다.');
       } catch (err) { notify(err instanceof Error ? err.message : '챕터 생성에 실패했습니다.'); }
@@ -185,9 +269,69 @@ function App() {
       await deleteChapter(chapter.id);
       const remaining = chapters.filter(item => item.id !== chapter.id);
       setChapters(remaining);
-      setSelectedChapterId(remaining[0]?.id ?? null);
+      const nextChapter = remaining.find(
+        item => item.bookId === chapter.bookId
+      );
+
+      setSelectedChapterId(nextChapter?.id ?? null);
+      setSelectedChapterIds(prev =>
+        prev.filter(id => id !== chapter.id)
+      );
       notify('챕터를 삭제했습니다.');
     } catch (err) { notify(err instanceof Error ? err.message : '챕터 삭제에 실패했습니다.'); }
+  };
+
+  const handleSelectBook = (id: number) => {
+    setSelectedBookId(id);
+
+    const firstChapter = chapters.find(
+      chapter => chapter.bookId === id
+    );
+
+    setSelectedChapterId(firstChapter?.id ?? null);
+
+    setExpandedBookIds(prev =>
+      prev.includes(id) ? prev : [...prev, id]
+    );
+
+    setShowAddForm(false);
+  };
+
+  // 개별 챕터 선택 및 해제
+  const handleToggleChapter = (chapterId: number) => {
+    setSelectedChapterIds(prev =>
+      prev.includes(chapterId)
+        ? prev.filter(id => id !== chapterId)
+        : [...prev, chapterId]
+    );
+  };
+
+  // 단어장 전체 챕터 선택 및 해제
+  const handleToggleBookChapters = (bookId: number) => {
+    const bookChapterIds = chapters
+      .filter(chapter => chapter.bookId === bookId)
+      .map(chapter => chapter.id);
+
+    if (bookChapterIds.length === 0) return;
+
+    const allSelected = bookChapterIds.every(id =>
+      selectedChapterIds.includes(id)
+    );
+
+    setSelectedChapterIds(prev =>
+      allSelected
+        ? prev.filter(id => !bookChapterIds.includes(id))
+        : [...new Set([...prev, ...bookChapterIds])]
+    );
+  };
+
+  // 단어장 접기 및 펼치기
+  const handleToggleBookExpand = (bookId: number) => {
+    setExpandedBookIds(prev =>
+      prev.includes(bookId)
+        ? prev.filter(id => id !== bookId)
+        : [...prev, bookId]
+    );
   };
 
   const addWordForChapter = (word: WordInput) =>
@@ -211,8 +355,12 @@ function App() {
   });
 
   const selectedWords = useMemo(
-    () => selectedChapterId === null ? [] : words.filter(word => word.chapterId === selectedChapterId),
-    [words, selectedChapterId],
+    () => words.filter(word =>
+      word.chapterId !== null &&
+      word.chapterId !== undefined &&
+      selectedChapterIds.includes(word.chapterId)
+    ),
+    [words, selectedChapterIds],
   );
   const filteredWords = useMemo(() => selectedWords.filter(word =>
     word.english.toLowerCase().includes(search.toLowerCase()) || word.korean.includes(search)
@@ -242,7 +390,12 @@ function App() {
           {activeMenu === 'home' && <HomePage wordCount={words.length} />}
           {activeMenu === 'books' && <WordPage
             books={books} chapters={chapters} selectedBookId={selectedBookId} selectedChapterId={selectedChapterId}
-            onSelectBook={id => { setSelectedBookId(id); setSelectedChapterId(null); setShowAddForm(false); }}
+            selectedChapterIds={selectedChapterIds}
+            expandedBookIds={expandedBookIds}
+            onToggleChapter={handleToggleChapter}
+            onToggleBookChapters={handleToggleBookChapters}
+            onToggleBookExpand={handleToggleBookExpand}
+            onSelectBook={handleSelectBook}
             onSelectChapter={id => { setSelectedChapterId(id); setShowAddForm(false); }}
             onCreateBook={handleCreateBook} onCreateChapter={handleCreateChapter}
             onRenameBook={handleRenameBook} onDeleteBook={handleDeleteBook}
@@ -268,9 +421,16 @@ function App() {
           {activeMenu === 'test' && <TestPage words={selectedWords} books={books} chapters={chapters}
             selectedBookId={selectedBookId} selectedChapterId={selectedChapterId}
             onSelectBook={setSelectedBookId} onSelectChapter={setSelectedChapterId} />}
-          {activeMenu === 'print' && <PrintPage words={selectedWords} books={books} chapters={chapters}
-            selectedBookId={selectedBookId} selectedChapterId={selectedChapterId}
-            onSelectBook={setSelectedBookId} onSelectChapter={setSelectedChapterId} />}
+          {activeMenu === 'print' && (
+            <PrintPage
+              words={selectedWords}
+              books={books}
+              chapters={chapters}
+              selectedChapterIds={selectedChapterIds}
+              onToggleChapter={handleToggleChapter}
+              onToggleBookChapters={handleToggleBookChapters}
+            />
+          )}
           <section className="quick-section">
             <h3>빠른 학습 메뉴</h3>
             <div className="quick-grid">
