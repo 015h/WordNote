@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, useCallback } from 'react';
 import './App.css';
 import type { Book, Chapter, Word, WordInput } from './types/word';
 import { useWords } from './hooks/useWords';
@@ -42,12 +42,14 @@ function App() {
   };
   const confirmAction = (title: string, message: string) => new Promise<boolean>(resolve => {
     setPendingConfirm(() => resolve);
-    setDialog({ title, message, confirmLabel: '삭제', danger: true,
+    setDialog({
+      title, message, confirmLabel: '삭제', danger: true,
       onConfirm: () => {
         setDialog(null);
         setPendingConfirm(null);
         resolve(true);
-      } });
+      }
+    });
   });
 
   const { words, loading, error, saving, deleting,
@@ -55,6 +57,13 @@ function App() {
     handleDeleteWords: deleteWordsFromList, handleBulkSave: saveBulkWords } = useWords(notify);
   const [activeMenu, setActiveMenu] = useState('home');
   const [isAdminLoggedIn, setIsAdminLoggedIn] = useState(false);
+  const handleAdminLoginSuccess = useCallback(() => {
+    setIsAdminLoggedIn(true);
+  }, []);
+
+  const handleAdminLogout = useCallback(() => {
+    setIsAdminLoggedIn(false);
+  }, []);
   const [search, setSearch] = useState('');
   const [showAddForm, setShowAddForm] = useState(false);
   const [books, setBooks] = useState<Book[]>([]);
@@ -95,11 +104,13 @@ function App() {
   const openTextDialog = (title: string, message: string, initialValue: string, onConfirm: (value: string) => Promise<void>) => {
     setDialogValue(initialValue);
     setPendingConfirm(null);
-    setDialog({ title, message, initialValue, confirmLabel: '저장', onConfirm: async value => {
-      if (!value?.trim()) { notify('이름을 입력해 주세요.'); return; }
-      await onConfirm(value.trim());
-      setDialog(null);
-    } });
+    setDialog({
+      title, message, initialValue, confirmLabel: '저장', onConfirm: async value => {
+        if (!value?.trim()) { notify('이름을 입력해 주세요.'); return; }
+        await onConfirm(value.trim());
+        setDialog(null);
+      }
+    });
   };
 
   const handleCreateBook = () => openTextDialog('새 단어장', '단어장 이름을 입력해 주세요.', '', async title => {
@@ -181,8 +192,12 @@ function App() {
 
   const addWordForChapter = (word: WordInput) =>
     selectedChapterId === null ? Promise.resolve(false) : addWordToList(word, selectedChapterId);
-  const saveWordsForChapter = (items: WordInput[]) =>
-    selectedChapterId === null ? Promise.resolve(false) : saveBulkWords(items, selectedChapterId);
+  const saveWordsForChapter = (
+    items: WordInput[]
+  ): Promise<number | false> =>
+    selectedChapterId === null
+      ? Promise.resolve<number | false>(false)
+      : saveBulkWords(items, selectedChapterId);
 
   const { selectedFile, setSelectedFile, excelPreview, setExcelPreview,
     excelLoading, excelSaving, handleExcelPreview, handleExcelSave } = useExcelUpload({
@@ -217,8 +232,12 @@ function App() {
     <div className="app">
       <Sidebar menus={menus} activeMenu={activeMenu} setActiveMenu={setActiveMenu} />
       <main className="main">
-        <Header activeLabel={activeLabel} isAdminLoggedIn={isAdminLoggedIn}
-          onLoginSuccess={() => setIsAdminLoggedIn(true)} onLogout={() => setIsAdminLoggedIn(false)} />
+        <Header
+          activeLabel={activeLabel}
+          isAdminLoggedIn={isAdminLoggedIn}
+          onLoginSuccess={handleAdminLoginSuccess}
+          onLogout={handleAdminLogout}
+        />
         <div className="content">
           {activeMenu === 'home' && <HomePage wordCount={words.length} />}
           {activeMenu === 'books' && <WordPage

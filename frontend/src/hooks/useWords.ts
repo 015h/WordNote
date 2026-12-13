@@ -78,7 +78,10 @@ export const useWords = (notify: (message: string) => void) => {
     } finally { setDeleting(false); }
   };
 
-  const handleBulkSave = async (input: WordInput[], chapterId: number) => {
+  const handleBulkSave = async (
+    input: WordInput[],
+    chapterId: number
+  ): Promise<number | false> => {
     const valid = input.filter(word => word.english.trim() && word.korean.trim());
     if (!valid.length || valid.length !== input.length) {
       notify('영어 단어와 한글 뜻을 모두 입력해 주세요.');
@@ -99,6 +102,8 @@ export const useWords = (notify: (message: string) => void) => {
     } finally { setSaving(false); }
   };
 
-  return { words, setWords, loading, error, saving, deleting,
-    handleAddWord, handleUpdateWord, handleDeleteWords, handleBulkSave, reloadWords };
+  return {
+    words, setWords, loading, error, saving, deleting,
+    handleAddWord, handleUpdateWord, handleDeleteWords, handleBulkSave, reloadWords
+  };
 };
