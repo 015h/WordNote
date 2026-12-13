@@ -36,7 +36,7 @@ function AdminLogin({
 
       try {
         const response = await fetch(
-          'http://localhost:8080/api/auth/check',
+          `${import.meta.env.VITE_API_BASE_URL || 'http://localhost:8787'}/api/auth/check`,
           {
             method: 'POST',
             headers: getAuthorizationHeader(),
@@ -78,7 +78,7 @@ function AdminLogin({
 
     try {
       const response = await fetch(
-        'http://localhost:8080/api/auth/check',
+        `${import.meta.env.VITE_API_BASE_URL || 'http://localhost:8787'}/api/auth/check`,
         {
           method: 'POST',
           headers: getAuthorizationHeader(),

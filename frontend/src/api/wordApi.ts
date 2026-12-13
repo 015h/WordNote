@@ -1,17 +1,17 @@
 import type { Word, WordInput } from '../types/word';
 import { getAuthorizationHeader } from './auth';
 
-const API_URL = 'http://localhost:8080/api/words';
+const API = `${import.meta.env.VITE_API_BASE_URL || 'http://localhost:8787'}/api`;
 
 export const getWords = async (chapterId?: number | null): Promise<Word[]> => {
-  const url = chapterId ? `${API_URL}?chapterId=${chapterId}` : API_URL;
+  const url = chapterId ? `${API}/words?chapterId=${chapterId}` : `${API}/words`;
   const response = await fetch(url);
   if (!response.ok) throw new Error('단어 목록을 불러오지 못했습니다.');
   return response.json();
 };
 
 export const addWord = async (word: WordInput, chapterId?: number | null): Promise<Word> => {
-  const response = await fetch(API_URL, {
+  const response = await fetch(`${API}/words`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...getAuthorizationHeader() },
     body: JSON.stringify({ ...word, chapterId }),
@@ -21,7 +21,7 @@ export const addWord = async (word: WordInput, chapterId?: number | null): Promi
 };
 
 export const updateWord = async (id: number, word: WordInput): Promise<Word> => {
-  const response = await fetch(`${API_URL}/${id}`, {
+  const response = await fetch(`${API}/words/${id}`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json', ...getAuthorizationHeader() },
     body: JSON.stringify(word),
@@ -31,7 +31,7 @@ export const updateWord = async (id: number, word: WordInput): Promise<Word> => 
 };
 
 export const deleteWord = async (id: number): Promise<void> => {
-  const response = await fetch(`${API_URL}/${id}`, {
+  const response = await fetch(`${API}/words/${id}`, {
     method: 'DELETE',
     headers: { 'Content-Type': 'application/json', ...getAuthorizationHeader() },
   });
@@ -39,7 +39,7 @@ export const deleteWord = async (id: number): Promise<void> => {
 };
 
 export const addWords = async (words: WordInput[], chapterId?: number | null): Promise<Word[]> => {
-  const url = chapterId ? `${API_URL}/bulk?chapterId=${chapterId}` : `${API_URL}/bulk`;
+  const url = chapterId ? `${API}/words/bulk?chapterId=${chapterId}` : `${API}/words/bulk`;
   const response = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...getAuthorizationHeader() },
