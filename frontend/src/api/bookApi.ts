@@ -1,7 +1,7 @@
 import type { Book, Chapter } from '../types/word';
 import { getAuthorizationHeader } from './auth';
 
-const API = 'http://localhost:8080/api';
+const API = `${import.meta.env.VITE_API_BASE_URL || 'http://localhost:8787'}/api`;
 
 async function readError(response: Response, fallback: string): Promise<Error> {
   const message = await response.text();

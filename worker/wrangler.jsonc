@@ -1,0 +1,15 @@
+{
+  "name": "wordnote-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-13",
+  "observability": {
+    "enabled": true
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "wordnote-db",
+      "database_id": "6b203013-056e-49d7-b074-190bcc027bbf"
+    }
+  ]
+}

@@ -4,7 +4,7 @@ import WordEditForm from '../components/WordEditForm';
 import WordTable from '../components/WordTable';
 import SearchBar from '../components/SearchBar';
 import BookChapterTree from '../components/BookChapterTree';
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 
 interface WordPageProps {
   books: Book[]; chapters: Chapter[];
@@ -51,52 +51,6 @@ function WordPage(props: WordPageProps) {
     setEditWord, handleUpdateWord, setEditingWordId } = props;
   const selectedBook = books.find(book => book.id === selectedBookId);
   const selectedChapter = chapters.find(chapter => chapter.id === selectedChapterId);
-
-  const groupedBooks = useMemo(() => {
-    const hasSearch = search.trim().length > 0;
-
-    return books
-      .map(book => {
-        const bookChapters = chapters
-          .filter(
-            chapter =>
-              chapter.bookId === book.id &&
-              selectedChapterIds.includes(chapter.id)
-          )
-          .map(chapter => {
-            const chapterWords = words.filter(
-              word => word.chapterId === chapter.id
-            );
-
-            const chapterFilteredWords = filteredWords.filter(
-              word => word.chapterId === chapter.id
-            );
-
-            return {
-              chapter,
-              words: chapterWords,
-              filteredWords: chapterFilteredWords,
-            };
-          })
-          .filter(
-            group => !hasSearch || group.filteredWords.length > 0
-          );
-
-        return {
-          book,
-          chapters: bookChapters,
-        };
-      })
-      .filter(group => group.chapters.length > 0);
-  }, [
-    books,
-    chapters,
-    selectedChapterIds,
-    words,
-    filteredWords,
-    search,
-  ]);
-
 
   const groupedWords = useMemo(() => {
     return chapters
