@@ -45,7 +45,7 @@ public class ChapterService {
     public void delete(Long id) {
         Chapter chapter = chapterRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("챕터를 찾을 수 없습니다."));
-        if (wordRepository.existsByChapterId(id)) {
+        if (wordRepository.existsByChapter_Id(id)) {
             throw new IllegalStateException("단어가 있는 챕터는 삭제할 수 없습니다. 단어를 먼저 이동하거나 삭제해 주세요.");
         }
         chapterRepository.delete(chapter);

@@ -31,7 +31,7 @@ public class LegacyWordMigration implements ApplicationRunner {
                 .findFirst()
                 .orElseGet(() -> bookRepository.save(new Book("기존 단어장")));
 
-        Chapter chapter = chapterRepository.findByBookIdOrderByOrderAscIdAsc(book.getId())
+        Chapter chapter = chapterRepository.findByBook_IdOrderByOrderAscIdAsc(book.getId())
                 .stream()
                 .filter(c -> "미분류".equals(c.getTitle()))
                 .findFirst()

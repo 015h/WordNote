@@ -22,7 +22,7 @@ public class WordService {
         if (!chapterRepository.existsById(chapterId)) {
             throw new IllegalArgumentException("챕터를 찾을 수 없습니다.");
         }
-        return wordRepository.findByChapterIdOrderByIdAsc(chapterId);
+        return wordRepository.findByChapter_IdOrderByIdAsc(chapterId);
     }
 
     public Word findById(Long id) {
