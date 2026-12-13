@@ -30,7 +30,7 @@ function TestPage({ words, books, chapters, selectedBookId, selectedChapterId, o
       </select>
       <label>챕터</label>
       <select value={selectedChapterId ?? ''} onChange={e => { onSelectChapter(Number(e.target.value)); setStarted(false); }} disabled={!chapters.length}>
-        <option value="" disabled>챕터 선택</option>{chapters.map(chapter => <option key={chapter.id} value={chapter.id}>{chapter.order}. {chapter.title}</option>)}
+        <option value="" disabled>챕터 선택</option>{chapters.map(chapter => <option key={chapter.id} value={chapter.id}>{chapter.title}</option>)}
       </select>
     </div>
     {!selectedChapterId ? <div className="empty">테스트할 챕터를 선택해 주세요.</div>

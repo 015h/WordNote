@@ -7,7 +7,7 @@ interface WordTableProps {
   error: string;
   isManageMode: boolean;
   selectedWordIds: number[];
-  toggleSelectAll: () => void;
+  toggleSelectAll: (words: Word[]) => void;
   toggleWordSelection: (id: number) => void;
 }
 
@@ -36,7 +36,7 @@ function WordTable({
                       selectedWordIds.includes(word.id)
                     )
                   }
-                  onChange={toggleSelectAll}
+                  onChange={() => toggleSelectAll(filteredWords)}
                 />
               </th>
             )}
