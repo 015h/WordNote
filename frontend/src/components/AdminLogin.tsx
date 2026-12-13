@@ -1,8 +1,10 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+
 import {
   setAdminCredentials,
   getAuthorizationHeader,
   clearAdminCredentials,
+  hasAdminCredentials,
 } from '../api/auth';
 
 interface AdminLoginProps {
@@ -20,6 +22,52 @@ function AdminLogin({
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [isRestoringLogin, setIsRestoringLogin] = useState(true);
+
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const restoreLogin = async () => {
+      if (!hasAdminCredentials()) {
+        setIsRestoringLogin(false);
+        return;
+      }
+
+      try {
+        const response = await fetch(
+          'http://localhost:8080/api/auth/check',
+          {
+            method: 'POST',
+            headers: getAuthorizationHeader(),
+          }
+        );
+
+        if (cancelled) return;
+
+        if (response.ok) {
+          onLoginSuccess();
+        } else {
+          clearAdminCredentials();
+        }
+      } catch {
+        if (!cancelled) {
+          clearAdminCredentials();
+        }
+      } finally {
+        if (!cancelled) {
+          setIsRestoringLogin(false);
+        }
+      }
+    };
+
+    void restoreLogin();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [onLoginSuccess]);
+
 
   const handleLogin = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -58,6 +106,14 @@ function AdminLogin({
     setError('');
     onLogout();
   };
+
+  if (isRestoringLogin) {
+    return (
+      <div className="admin-login">
+        <span>로그인 확인 중...</span>
+      </div>
+    );
+  }
 
   if (isLoggedIn) {
     return (
